@@ -1203,6 +1203,13 @@ export namespace galata {
             break;
           }
           case 'POST': {
+            // Only POSTs to the collection create a runner. Kernel actions such as
+            // /interrupt and /restart return 204 responses and must pass through.
+            const id = routeRegex.exec(request.url())?.groups?.id?.slice(1);
+            if (id) {
+              return route.continue();
+            }
+
             // Proxy the POST request
             if (page.isClosed() || isClosed) {
               console.warn(
